@@ -373,6 +373,24 @@ data:
       training_completion: true
 ```
 
+## Triage CLI warnings and upgrade the executable in use
+
+1. Separate a recommendation banner, a progress line, and a failed command.
+   Check the exact invocation, project, and exit or process state before
+   diagnosing a build. For Cloudflare, `cf` can coexist with Wrangler; updating
+   `cf` does not migrate a Worker or remove a banner emitted by Wrangler. Do
+   not migrate or deploy just to clear a banner.
+2. Resolve the executable with `command -v`, then inspect its link and owning
+   package manager. For npm, compare `npm config get prefix` with the actual
+   install prefix and confirm ownership with
+   `npm ls --global --prefix <prefix> --depth=0 <package>`. The default prefix
+   can differ from the active executable's prefix, producing a shadow copy.
+3. Check the candidate version and engine requirements with `npm view`, then
+   update the authorized installation with
+   `npm install --global --prefix <prefix> <package>@<verified-version>`.
+   Recheck the active command's `--version` and owning prefix. Report CLI
+   success separately from any unresolved build or deployment outcome.
+
 ## CLI Tool Example
 
 ```bash

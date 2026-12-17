@@ -26,6 +26,8 @@ and the `display.pet` config — it does not generate sprites.
 - The user wants to change, preview, or disable the active pet.
 - Diagnosing why a pet isn't showing (terminal graphics support, config).
 
+Treat Petdex as a mascot and animation layer, not as a voice assistant or an agent frontend. If the pet must own the microphone, speak results, move as a separate desktop window, or ship as its own macOS app, use `cli-interactive-interfaces` and its native frontend reference. A selected mascot does not verify any of those capabilities.
+
 ## Prerequisites
 
 - Network access to `petdex.dev` for the gallery/manifest (read-only, no auth).

@@ -78,15 +78,7 @@ def extract_form_action(html: str, base_url: str) -> str:
 
 ## Venv Pitfall on macOS
 
-Hermes Agent's own venv (`~/.hermes/hermes-agent/venv`) can leak into subprocess `sys.path`. This causes version conflicts (e.g., `requests` from Hermes venv vs. project venv). Fix:
-
-```bash
-# Use -I flag for isolated mode
-.venv/bin/python3 -I server.py
-
-# Or in hermes mcp config, use absolute venv python path
-hermes mcp add myserver --command /absolute/path/.venv/bin/python3 --args server.py
-```
+Follow the project-local isolation checks in `SKILL.md`. For stdio registration use absolute paths for both interpreter and script — the MCP host may start outside the repository. Selecting the interpreter alone does not clear inherited `PYTHONPATH`. Test with the host's actual launch arguments before relying on registration.
 
 ## Testing MCP Servers
 
