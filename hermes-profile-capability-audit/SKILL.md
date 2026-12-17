@@ -29,7 +29,9 @@ Verify what a specific Hermes **profile** actually has — installed skills, con
 
 - DE, direct, Kurz+Tabellen — no lecture.
 - Live-verify on the target host (SSH + CLI), never answer from memory alone.
-- Report absolute paths, gateway running/stopped, model, size.
+- For instance audits report absolute paths, gateway state, model and size. For MCP cleanup give a short numbered German list of exact server names and profile counts. Keep numbers stable across batches; if fewer unseen servers remain, say how many and stop. Only reset numbering for an explicitly labeled fresh inventory.
+- Treat an inventory refresh as a fresh read, not permission to upgrade software, reconnect accounts or delete entries. Before selective removal, dry-run the exact (profile, server, enabled state) rows against the displayed selection. Preserve same-name active entries when the user selected disabled rows. Resolve conflicting names/numbers or changed scope before writing; never silently substitute a different server.
+- After authorized changes, verify the complete configuration delta and report both unique server names and profile assignments before/after. Separate configured, connected and function-tested. Follow `references/audit-recipe.md` for the profile-safe write and documentation checks.
 
 ## Core pitfalls
 
@@ -142,7 +144,7 @@ Recipe: `references/lark-cli-skills-to-profiles.md`.
 
 ## Verification
 
-- CLI skills summary should track SKILL.md count; large gaps → incomplete copy or stale session (`/reload-skills`).
+- Reconcile the CLI catalog, Hub registrations, disk paths and unique frontmatter names separately. Plugin packs, disabled entries, aliases and shared targets can legitimately produce different totals. Resolve each Hub install path and check `SKILL.md` before classifying it as missing; `invalid_install` can mean the Hub refused a symlink to a readable Skills Manager copy. Preserve that target and identify its owner before proposing changes.
 - Never `grep -r` over `$HOME` — scope to `~/.hermes`.
 
 ## Local skill vs hub indexer
@@ -327,7 +329,7 @@ Artemis port status (installed on s-ella): see `references/artemis-to-s-ella-imp
 
 ## References & scripts
 
-- `references/audit-recipe.md` — short recipe + count pitfalls
+- `references/audit-recipe.md` — profile inventory, scoped MCP removal, release pins and documentation reconciliation
 - `references/no-global-shared-store.md` — Docs model + share patterns
 - `references/open-plugin-to-hermes-profiles.md` — npx plugins vs Hermes; vercel multi-profile recipe
 - `references/lark-cli-skills-to-profiles.md` — official `@larksuite/cli` skills → default + work profiles; SoT after npm install
