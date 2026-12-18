@@ -1,6 +1,6 @@
 ---
 name: debugging-hermes-tui-commands
-description: "Debug Hermes TUI slash commands: Python, gateway, Ink UI."
+description: "Use when Hermes TUI commands or approval prompts fail."
 version: 1.0.0
 author: Hermes Agent
 license: MIT
@@ -26,6 +26,13 @@ Use this skill when you encounter issues with slash commands in the Hermes TUI, 
 - Command autocomplete isn't working for specific commands
 - Command behavior is inconsistent between CLI and TUI
 - A command persists config but doesn't apply live in the TUI
+
+## Missing or expired terminal approvals
+
+1. Acknowledge the user's chat authorization separately from the execution receipt. If the gate timed out, say what did not run. Stop the mutation; do not repeatedly ask for the same chat confirmation or replay the operation as a diagnostic.
+2. Check `approvals.mode` and `approvals.timeout` in the active profile's `config.yaml`. In its `logs/agent.log` and `logs/gateway.log`, filter the relevant time window for `Exec approval text prompt send`, `Approval prompt handed to gateway notifier` and `Approval wait ended`. Join by `request_id` and compare `session` to `HERMES_SESSION_KEY` in process. Count unique requests, not duplicated log entries. Report only timestamps, session match, surface, outcome, resolved and choice; omit IDs, command bodies and secrets.
+3. Distinguish adapter acceptance (`sent`) from visible rendering and a recorded choice. `resolved=False, choice=None` proves no recorded decision, not user inaction. A successful `choice=once` in another session is a comparison, not authorization for this one. Check whether auxiliary errors recovered before attributing a later timeout to them.
+4. Trace the actual delivery path: text fallback in `gateway/run_turn_runner.py` and `run_turn_runner_approval_text.py`, or `approval.request` in `ui-tui/src/app/createGatewayEventHandler.ts` and `approval.respond` in `useApprovalAnswers.ts`. If rendering or input delivery is unobserved, mark it unknown. Verify with a harmless approval test in the affected session and match the resulting decision to that request. A longer timeout alone does not establish a fix. Keep approval protections enabled.
 
 ## Architecture Overview
 
