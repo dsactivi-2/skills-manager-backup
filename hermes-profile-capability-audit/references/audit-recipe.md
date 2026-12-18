@@ -22,6 +22,13 @@ where each lives), instead of trusting a claim like "7 skills, 1 MCP".
 | Toolsets | `platform_toolsets` + `hermes tools list` | Parse tools list with Python; macOS awk breaks on ✓ |
 | Usage | `skills/.usage.json` | Curator sidecar |
 
+## Read-only stdio verification outside the launcher
+
+1. Prefer `hermes -p <name> mcp test <server>` when the launcher preflight is clear. If the launcher cannot safely run, test an already installed, trusted stdio entrypoint independently. Do not trigger installs or updates. This tests the server, not Hermes tool registration.
+2. Resolve the exact enabled `command`, `args`, working directory and environment from the target profile. Start with `subprocess.Popen` using an argv list, pipes and no shell. Set `HERMES_HOME` to the profile directory; pass only required runtime variables and target credentials in memory. Do not inherit default-profile service credentials, print secrets or source an env file as shell code.
+3. Send newline-delimited JSON-RPC: `initialize` with supported protocol version, capabilities and clientInfo → `notifications/initialized` (no id) → `tools/list` → `tools/call` for one listed, schema-checked, read-only operation. Match response IDs, follow pagination before reporting totals, bound the entire exchange and reap the child in `finally`.
+4. Reject RPC errors, `isError`, embedded service errors and unexpected data shapes. Validate a minimal result in memory (for example, `project-all` returning project records with `projectId`); report only status and non-sensitive counts. A legitimate empty list confirms the response, not access to any particular resource. Never infer write permissions from a read.
+
 ## MCP inventory and selective removal
 
 1. Start from the verified installation root, not a possibly named `HERMES_HOME`. Include default and registered named profiles, even empty ones. Inspect hidden, deleted, measurement and symlinked directories separately; resolve shared config and skill paths before counting or writing. Reject ambiguous targets. A directory alone does not establish a distinct profile.

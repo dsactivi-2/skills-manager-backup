@@ -136,11 +136,11 @@ Recipe: `references/lark-cli-skills-to-profiles.md`.
 
 ## Manual audit steps
 
-1. Resolve real profile name (`ls ~/.hermes/profiles/`).
-2. `profile show` + `mcp list` + `skills list` + `tools list` for that `-p`.
-3. Confirm MCP keys in profile `.env` (redact).
-4. If user counted folders/manifest only, re-explain full vs bundled.
-5. Report claim vs reality with absolute paths.
+1. Resolve the exact profile directory and wrapper before invoking anything. Check `type -a <name> <name>-agent hermes` and verify the wrapper's `-p` target; a vendor CLI can own the bare name.
+2. Before any Hermes command or inventory script, check the target installation's `installs/*/source-completion-pending`. An old successful exit code or free lock does not rule out pending launcher work. If pending or uncertain, stay with static inspection and independent read-only probes. Never race launcher checks; if preparation starts, disclose it and stop launcher probes rather than retrying maintenance during an audit.
+3. When clear, run only the relevant `profile show <name>` and `-p <name>` inventory commands. For MCP, distinguish discovery from a validated read; see `references/audit-recipe.md` for direct stdio verification.
+4. For health checks, report gateway process, platform readiness, main model and auxiliary tasks separately. Match profile log timestamps and task names to current config. An empty pool or failed compression is not proof the main model failed. Require a current main-turn result or an authorized minimal `hermes -p <name> -z 'Antworte nur: OK'`; otherwise mark main inference “nicht geprüft”.
+5. Report claim vs reality with absolute paths; distinguish full vs bundled skill counts.
 
 ## Verification
 
@@ -231,10 +231,8 @@ Display name ≠ folder (`MacDev` vs `mac-dev`): `hermes profile alias` only wri
 Never invoke `<Display> -p <folder>` — the wrapper already injects `-p`; a second `-p` makes Hermes treat the folder as a subcommand.
 
 ```bash
-# missing folder wrappers
-for p in $(ls ~/.hermes/profiles); do
-  [ -x ~/.local/bin/$p ] || hermes profile alias "$p"
-done
+# Inspect only the selected name; never shadow a vendor command.
+type -a "$p" "$p-agent" hermes
 # display-case extra (example)
 # printf '%s\n' '#!/bin/sh' 'exec ~/.local/bin/hermes -p mac-dev "$@"' > ~/.local/bin/MacDev && chmod +x ~/.local/bin/MacDev
 type -a s-ella; head -3 ~/.local/bin/s-ella

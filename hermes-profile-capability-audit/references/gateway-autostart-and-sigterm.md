@@ -47,13 +47,9 @@ Pitfall: `--system` without `--run-as-user root` raises:
 
 User-level alternative (like secret): omit `--system` → `~/.config/systemd/user/hermes-gateway-<name>.service` (may need linger).
 
-## Ensure every profile has a name wrapper
+## Check the selected profile wrapper
 
-```bash
-for p in $(ls ~/.hermes/profiles); do
-  [ -x "$HOME/.local/bin/$p" ] || hermes profile alias "$p"
-done
-```
+Use the wrapper check in SKILL.md. If a vendor CLI owns the name, preserve it and use the verified alternate wrapper or `hermes -p <name>`. Never bulk-create aliases during an audit.
 
 Verified thin form:
 
